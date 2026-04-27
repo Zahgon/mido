@@ -25,37 +25,12 @@ def _get_device(device_id):
 
 
 def _get_default_device(get_input):
-    if get_input:
-        device_id = midi.get_default_input_id()
-    else:
-        device_id = midi.get_default_output_id()
-
-    if device_id < 0:
-        raise OSError('no default port found')
-
-    return _get_device(device_id)
+    pass
 
 
 def _get_named_device(name, get_input):
     # Look for the device by name and type (input / output)
-    for device in get_devices():
-        if device['name'] != name:
-            continue
-
-        # Skip if device is the wrong type
-        if get_input:
-            if device['is_output']:
-                continue
-        else:
-            if device['is_input']:
-                continue
-
-        if device['opened']:
-            raise OSError(f'port already opened: {name!r}')
-
-        return device
-    else:
-        raise OSError(f'unknown port: {name!r}')
+    pass
 
 
 def get_devices(**kwargs):
@@ -69,34 +44,7 @@ class PortCommon:
     """
 
     def _open(self, **kwargs):
-        if kwargs.get('virtual'):
-            raise ValueError('virtual ports are not supported'
-                             ' by the Pygame backend')
-        elif kwargs.get('callback'):
-            raise ValueError('callbacks are not supported'
-                             ' by the Pygame backend')
-
-        midi.init()
-
-        if self.name is None:
-            device = _get_default_device(self.is_input)
-            self.name = device['name']
-        else:
-            device = _get_named_device(self.name, self.is_input)
-
-        if device['opened']:
-            if self.is_input:
-                devtype = 'input'
-            else:
-                devtype = 'output'
-            raise OSError('{} port {!r} is already open'.format(devtype,
-                                                                self.name))
-        if self.is_input:
-            self._port = midi.Input(device['id'])
-        else:
-            self._port = midi.Output(device['id'])
-
-        self._device_type = 'Pygame/{}'.format(device['interface'])
+        pass
 
     def _close(self):
         self._port.close()

@@ -59,37 +59,12 @@ def _get_device(device_id):
 
 
 def _get_default_device(get_input):
-    if get_input:
-        device_id = pm.lib.Pm_GetDefaultInputDeviceID()
-    else:
-        device_id = pm.lib.Pm_GetDefaultOutputDeviceID()
-
-    if device_id < 0:
-        raise OSError('no default port found')
-
-    return _get_device(device_id)
+    pass
 
 
 def _get_named_device(name, get_input):
     # Look for the device by name and type (input / output)
-    for device in get_devices():
-        if device['name'] != name:
-            continue
-
-        # Skip if device is the wrong type
-        if get_input:
-            if not device['is_input']:
-                continue
-        else:
-            if not device['is_output']:
-                continue
-
-        if device['opened']:
-            raise OSError(f'port already opened: {name!r}')
-
-        return device
-    else:
-        raise OSError(f'unknown port {name!r}')
+    pass
 
 
 def get_devices(**kwargs):
@@ -103,57 +78,7 @@ class PortCommon:
     Mixin with common things for input and output ports.
     """
     def _open(self, **kwargs):
-        _refresh_port_list()
-
-        if kwargs.get('virtual'):
-            raise ValueError('virtual ports are not supported'
-                             ' by the PortMidi backend')
-
-        self._stream = pm.PortMidiStreamPtr()
-
-        if self.name is None:
-            device = _get_default_device(self.is_input)
-            self.name = device['name']
-        else:
-            device = _get_named_device(self.name, self.is_input)
-
-        if device['opened']:
-            if self.is_input:
-                devtype = 'input'
-            else:
-                devtype = 'output'
-            raise OSError('{} port {!r} is already open'.format(devtype,
-                                                                self.name))
-
-        if self.is_input:
-            _check_error(pm.lib.Pm_OpenInput(
-                         ctypes.byref(self._stream),
-                         device['id'],  # Input device
-                         pm.null,       # Input driver info
-                         1000,          # Buffer size
-                         pm.NullTimeProcPtr,  # Time callback
-                         pm.null))      # Time info
-        else:
-            _check_error(pm.lib.Pm_OpenOutput(
-                         ctypes.byref(self._stream),
-                         device['id'],  # Output device
-                         pm.null,       # Output diver info
-                         0,             # Buffer size
-                                        # (ignored when latency == 0?)
-                         pm.NullTimeProcPtr,  # Default to internal clock
-                         pm.null,       # Time info
-                         0))            # Latency
-
-        # This is set when we return, but the callback thread needs
-        # it to be False now (or it will just return right away.)
-        self.closed = False
-        _state['port_count'] += 1
-
-        if self.is_input:
-            self._thread = None
-            self.callback = kwargs.get('callback')
-
-        self._device_type = 'PortMidi/{}'.format(device['interface'])
+        pass
 
     def _close(self):
         self.callback = None
@@ -203,24 +128,15 @@ class Input(PortCommon, BaseInput):
 
     @property
     def callback(self):
-        return self._callback
+        pass
 
     @callback.setter
     def callback(self, func):
-        self._callback = func
-        if func is None:
-            self._stop_thread()
-        else:
-            self._start_thread()
+        pass
 
     def _start_thread(self):
         """Start callback thread if not already running."""
-        if not self._thread:
-            self._stop_event = None
-            self._thread = threading.Thread(
-                target=self._thread_main)
-            self._thread.daemon = True
-            self._thread.start()
+        pass
 
     def _stop_thread(self):
         """Stop callback thread if running."""
@@ -238,17 +154,7 @@ class Input(PortCommon, BaseInput):
 
         # Receive messages from port until it's closed
         # or some exception occurs.
-        try:
-            while not self._stop_event:
-                self._receive()
-                for message in self._parser:
-                    if self.callback:
-                        self.callback(message)
-                sleep()
-        finally:
-            # Inform parent thread that we are done.
-            if self._stop_event:
-                self._stop_event.set()
+        pass
 
     def _close(self):
         self._stop_thread()

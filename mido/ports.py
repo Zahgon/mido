@@ -28,13 +28,12 @@ def sleep():
 
 def set_sleep_time(seconds=_DEFAULT_SLEEP_TIME):
     """Set the number of seconds sleep() will sleep."""
-    global _sleep_time
-    _sleep_time = seconds
+    pass
 
 
 def get_sleep_time():
     """Get number of seconds sleep() will sleep."""
-    return _sleep_time
+    pass
 
 
 def reset_messages():
@@ -53,10 +52,7 @@ def panic_messages():
     envelopes. Useful when notes are hanging and nothing else
     helps.
     """
-    ALL_SOUNDS_OFF = 120
-    for channel in range(16):
-        yield Message('control_change',
-                      channel=channel, control=ALL_SOUNDS_OFF)
+    pass
 
 
 class DummyLock:
@@ -303,11 +299,7 @@ class BaseOutput(BasePort):
         envelopes. Useful when notes are hanging and nothing else
         helps.
         """
-        if self.closed:
-            return
-
-        for msg in panic_messages():
-            self.send(msg)
+        pass
 
 
 class BaseIOPort(BaseInput, BaseOutput):
@@ -413,10 +405,9 @@ def multi_iter_pending(ports, yield_ports=False):
     This is the same as calling multi_receive(ports, block=False).
     The function is kept around for backwards compatability.
     """
-    return multi_receive(ports, yield_ports=yield_ports, block=False)
+    pass
 
 
 def multi_send(ports, msg):
     """Send message on all ports."""
-    for port in ports:
-        port.send(msg)
+    pass

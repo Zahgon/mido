@@ -42,12 +42,7 @@ class BaseMessage:
 
         Sysex data will be returned as a list.
         """
-        data = vars(self).copy()
-        if data['type'] == 'sysex':
-            # Make sure we return a list instead of a SysexData object.
-            data['data'] = list(data['data'])
-
-        return data
+        pass
 
     @classmethod
     def from_dict(cls, data):
@@ -56,11 +51,11 @@ class BaseMessage:
         Only "type" is required. The other will be set to default
         values.
         """
-        return cls(**data)
+        pass
 
     def _get_value_names(self):
         # This is overridden by MetaMessage.
-        return list(SPEC_BY_TYPE[self.type].value_names) + ['time']
+        pass
 
     def __repr__(self):
         items = [repr(self.type)]
@@ -71,7 +66,7 @@ class BaseMessage:
     @property
     def is_realtime(self):
         """True if the message is a system realtime message."""
-        return self.type in REALTIME_TYPES
+        pass
 
     def is_cc(self, control=None):
         """Return True if the message is of type 'control_change'.
@@ -82,12 +77,7 @@ class BaseMessage:
         if msg.is_cc(7):
             # Message is control change 7 (channel volume).
         """
-        if self.type != 'control_change':
-            return False
-        elif control is None:
-            return True
-        else:
-            return self.control == control
+        pass
 
     def __delattr__(self, name):
         raise AttributeError('attribute cannot be deleted')
@@ -202,18 +192,7 @@ class Message(BaseMessage):
         return msg2str(vars(self))
 
     def _setattr(self, name, value):
-        if name == 'type':
-            raise AttributeError('type attribute is read only')
-        elif name not in vars(self):
-            raise AttributeError('{} message has no '
-                                 'attribute {}'.format(self.type,
-                                                       name))
-        else:
-            check_value(name, value)
-            if name == 'data':
-                vars(self)['data'] = SysexData(value)
-            else:
-                vars(self)[name] = value
+        pass
 
     __setattr__ = _setattr
 

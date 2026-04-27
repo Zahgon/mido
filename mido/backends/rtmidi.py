@@ -76,37 +76,7 @@ def get_api_names():
 
 
 def _open_port(rt, name=None, client_name=None, virtual=False, api=None):
-    if client_name is not None:
-        virtual = True
-
-    if virtual:
-        if name is None:
-            raise OSError('virtual port must have a name')
-
-        rt.open_virtual_port(name)
-        return name
-
-    if api == 'LINUX_ALSA':
-        name = expand_alsa_port_name(rt.get_ports(), name)
-
-    port_names = rt.get_ports()
-    if len(port_names) == 0:
-        raise OSError('no ports available')
-
-    if name is None:
-        name = port_names[0]
-        port_id = 0
-    elif name in port_names:
-        port_id = port_names.index(name)
-    else:
-        raise OSError(f'unknown port {name!r}')
-
-    try:
-        rt.open_port(port_id)
-    except RuntimeError as err:
-        raise OSError(*err.args) from err
-
-    return name
+    pass
 
 
 class PortCommon:
@@ -121,23 +91,7 @@ class Input(PortCommon, ports.BaseInput):
     def _open(self, client_name=None, virtual=False,
               api=None, callback=None, **kwargs):
 
-        self.closed = True
-        self._callback_lock = threading.RLock()
-        self._queue = ParserQueue()
-
-        rtapi = _get_api_id(api)
-        self._rt = rtmidi.MidiIn(name=client_name, rtapi=rtapi)
-
-        self.api = _api_to_name[self._rt.get_current_api()]
-        self._device_type = f'RtMidi/{self.api}'
-
-        self.name = _open_port(self._rt, self.name, client_name=client_name,
-                               virtual=virtual, api=self.api)
-        self._rt.ignore_types(False, False, True)
-        self.closed = False
-
-        # We need to do this last when everything is set up.
-        self.callback = callback
+        pass
 
     def _close(self):
         # Deregister the callback before closing the port
@@ -161,30 +115,14 @@ class Input(PortCommon, ports.BaseInput):
 
     @property
     def callback(self):
-        return self._callback
+        pass
 
     @callback.setter
     def callback(self, func):
-        with self._callback_lock:
-            # Make sure the callback doesn't run while were swapping it out.
-            self._rt.cancel_callback()
-
-            if func:
-                # Make sure the callback gets all the queued messages.
-                for msg in self._queue.iterpoll():
-                    func(msg)
-
-            self._callback = func
-            self._rt.set_callback(self._callback_wrapper)
+        pass
 
     def _callback_wrapper(self, msg_data, data):
-        try:
-            msg = Message.from_bytes(msg_data[0])
-        except ValueError:
-            # Ignore invalid message.
-            return
-
-        (self._callback or self._queue.put)(msg)
+        pass
 
 
 class Output(PortCommon, ports.BaseOutput):
@@ -192,18 +130,7 @@ class Output(PortCommon, ports.BaseOutput):
 
     def _open(self, client_name=None, virtual=False,
               api=None, callback=None, **kwargs):
-        self.closed = True
-        self._send_lock = threading.RLock()
-
-        rtapi = _get_api_id(api)
-        self._rt = rtmidi.MidiOut(name=client_name, rtapi=rtapi)
-
-        self.api = _api_to_name[self._rt.get_current_api()]
-        self._device_type = f'RtMidi/{self.api}'
-
-        self.name = _open_port(self._rt, self.name, client_name=client_name,
-                               virtual=virtual, api=self.api)
-        self.closed = False
+        pass
 
     # We override send() instead of _send() to bypass locking.
     def send(self, msg):

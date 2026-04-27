@@ -73,7 +73,7 @@ class Parser:
 
     def pending(self):
         """Return the number of pending messages."""
-        return len(self.messages)
+        pass
 
     __len__ = pending
 

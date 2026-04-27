@@ -50,68 +50,18 @@ def get_devices(api=None, **kwargs):
 class PortCommon:
     def _open(self, virtual=False, **kwargs):
 
-        self._queue = queue.Queue()
-        self._callback = None
-
-        # rtapi = _get_api_id(api)
-        opening_input = hasattr(self, 'receive')
-
-        if opening_input:
-            self._rt = rtmidi.MidiIn()
-            self._rt.ignore_types(False, False, True)
-            self.callback = kwargs.get('callback')
-        else:
-            self._rt = rtmidi.MidiOut()  # rtapi=rtapi)
-            # Turn of ignore of sysex, time and active_sensing.
-
-        ports = self._rt.ports
-
-        if virtual:
-            if self.name is None:
-                raise OSError('virtual port must have a name')
-            self._rt.open_virtual_port(self.name)
-        else:
-            if self.name is None:
-                # TODO: this could fail if list is empty.
-                # In RtMidi, the default port is the first port.
-                try:
-                    self.name = ports[0]
-                except IndexError as ie:
-                    raise OSError('no ports available') from ie
-
-            try:
-                port_id = ports.index(self.name)
-            except ValueError as ve:
-                raise OSError(f'unknown port {self.name!r}') from ve
-
-            try:
-                self._rt.open_port(port_id)
-            except RuntimeError as err:
-                raise OSError(*err.args) from err
-
-        # api = _api_to_name[self._rt.get_current_api()]
-        api = ''
-        self._device_type = f'RtMidi/{api}'
-        if virtual:
-            self._device_type = f'virtual {self._device_type}'
+        pass
 
     @property
     def callback(self):
-        return self._callback
+        pass
 
     @callback.setter
     def callback(self, func):
-        self._callback = func
-        if func is None:
-            self._rt.callback = None
-        else:
-            self._rt.callback = self._callback_wrapper
+        pass
 
     def _callback_wrapper(self, msg_bytes, timestamp):
-        self._parser.feed(msg_bytes)
-        for message in self._parser:
-            if self.callback:
-                self.callback(message)
+        pass
 
     def _close(self):
         self._rt.close_port()

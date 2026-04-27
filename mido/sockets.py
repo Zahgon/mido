@@ -35,7 +35,7 @@ class PortServer(MultiPort):
         self._socket.listen(backlog)
 
     def _get_device_type(self):
-        return 'server'
+        pass
 
     def _close(self):
         # Close all connections.
@@ -97,7 +97,7 @@ class SocketPort(BaseIOPort):
         self._wfile = self._socket.makefile('wb', **kwargs)
 
     def _get_device_type(self):
-        return 'socket'
+        pass
 
     def _receive(self, block=True):
         while _is_readable(self._socket):
@@ -160,4 +160,4 @@ def parse_address(address):
 
 
 def format_address(host, portno):
-    return f'{host}{portno:d}'
+    pass

@@ -63,22 +63,15 @@ class DebugFileWrapper:
 
 
 def read_byte(self):
-    byte = self.read(1)
-    if byte == b'':
-        raise EOFError
-    else:
-        return ord(byte)
+    pass
 
 
 def read_bytes(infile, size):
-    if size > MAX_MESSAGE_LENGTH:
-        raise OSError('Message length {} exceeds maximum length {}'.format(
-            size, MAX_MESSAGE_LENGTH))
-    return [read_byte(infile) for _ in range(size)]
+    pass
 
 
 def _dbg(text=''):
-    print(text)  # noqa: T201
+    pass
 
 
 # We can't use the chunk module for two reasons:
@@ -90,191 +83,42 @@ def _dbg(text=''):
 # multiple of 2. This is not true of MIDI files.
 
 def read_chunk_header(infile):
-    header = infile.read(8)
-    if len(header) < 8:
-        raise EOFError
-
-    # TODO: check for b'RIFF' and switch endian?
-
-    return struct.unpack('>4sL', header)
+    pass
 
 
 def read_file_header(infile):
-    name, size = read_chunk_header(infile)
-
-    if name != b'MThd':
-        raise OSError('MThd not found. Probably not a MIDI file')
-    else:
-        data = infile.read(size)
-
-        if len(data) < 6:
-            raise EOFError
-
-        return struct.unpack('>hhh', data[:6])
+    pass
 
 
 def read_message(infile, status_byte, peek_data, delta, clip=False):
-    try:
-        spec = SPEC_BY_STATUS[status_byte]
-    except LookupError as le:
-        raise OSError(f'undefined status byte 0x{status_byte:02x}') from le
-
-    # Subtract 1 for status byte.
-    size = spec.length - 1 - len(peek_data)
-    data_bytes = peek_data + read_bytes(infile, size)
-
-    if clip:
-        data_bytes = [byte if byte < 127 else 127 for byte in data_bytes]
-    else:
-        for byte in data_bytes:
-            if byte > 127:
-                raise OSError('data byte must be in range 0..127')
-
-    return Message.from_bytes([status_byte] + data_bytes, time=delta)
+    pass
 
 
 def read_sysex(infile, delta, clip=False):
-    length = read_variable_int(infile)
-    data = read_bytes(infile, length)
-
-    # Strip start and end bytes.
-    # TODO: is this necessary?
-    if data and data[0] == 0xf0:
-        data = data[1:]
-    if data and data[-1] == 0xf7:
-        data = data[:-1]
-
-    if clip:
-        data = [byte if byte < 127 else 127 for byte in data]
-
-    return Message('sysex', data=data, time=delta)
+    pass
 
 
 def read_variable_int(infile):
-    delta = 0
-
-    while True:
-        byte = read_byte(infile)
-        delta = (delta << 7) | (byte & 0x7f)
-        if byte < 0x80:
-            return delta
+    pass
 
 
 def read_meta_message(infile, delta):
-    meta_type = read_byte(infile)
-    length = read_variable_int(infile)
-    data = read_bytes(infile, length)
-    return build_meta_message(meta_type, data, delta)
+    pass
 
 
 def read_track(infile, debug=False, clip=False):
-    track = MidiTrack()
-
-    name, size = read_chunk_header(infile)
-
-    if name != b'MTrk':
-        raise OSError('no MTrk header at start of track')
-
-    if debug:
-        _dbg(f'-> size={size}')
-        _dbg()
-
-    start = infile.tell()
-    last_status = None
-
-    while True:
-        # End of track reached.
-        if infile.tell() - start == size:
-            break
-
-        if debug:
-            _dbg('Message:')
-
-        delta = read_variable_int(infile)
-
-        if debug:
-            _dbg(f'-> delta={delta}')
-
-        status_byte = read_byte(infile)
-
-        if status_byte < 0x80:
-            if last_status is None:
-                raise OSError('running status without last_status')
-            peek_data = [status_byte]
-            status_byte = last_status
-        else:
-            if status_byte != 0xff:
-                # Meta messages don't set running status.
-                last_status = status_byte
-            peek_data = []
-
-        if status_byte == 0xff:
-            msg = read_meta_message(infile, delta)
-        elif status_byte in [0xf0, 0xf7]:
-            # TODO: I'm not quite clear on the difference between
-            # f0 and f7 events.
-            msg = read_sysex(infile, delta, clip)
-        else:
-            msg = read_message(infile, status_byte, peek_data, delta, clip)
-
-        track.append(msg)
-
-        if debug:
-            _dbg(f'-> {msg!r}')
-            _dbg()
-
-    return track
+    pass
 
 
 def write_chunk(outfile, name, data):
     """Write an IFF chunk to the file.
 
     `name` must be a bytestring."""
-    outfile.write(name)
-    outfile.write(struct.pack('>L', len(data)))
-    outfile.write(data)
+    pass
 
 
 def write_track(outfile, track):
-    data = bytearray()
-
-    running_status_byte = None
-    for msg in fix_end_of_track(track):
-        if not isinstance(msg.time, Integral):
-            raise ValueError('message time must be int in MIDI file')
-        if msg.time < 0:
-            raise ValueError('message time must be non-negative in MIDI file')
-
-        if msg.is_realtime:
-            raise ValueError('realtime messages are not allowed in MIDI files')
-
-        data.extend(encode_variable_int(msg.time))
-
-        if msg.is_meta:
-            data.extend(msg.bytes())
-            running_status_byte = None
-        elif msg.type == 'sysex':
-            data.append(0xf0)
-            # length (+ 1 for end byte (0xf7))
-            data.extend(encode_variable_int(len(msg.data) + 1))
-            data.extend(msg.data)
-            data.append(0xf7)
-            running_status_byte = None
-        else:
-            msg_bytes = msg.bytes()
-            status_byte = msg_bytes[0]
-
-            if status_byte == running_status_byte:
-                data.extend(msg_bytes[1:])
-            else:
-                data.extend(msg_bytes)
-
-            if status_byte < 0xf0:
-                running_status_byte = status_byte
-            else:
-                running_status_byte = None
-
-    write_chunk(outfile, b'MTrk', data)
+    pass
 
 
 def get_seconds_per_tick(tempo, ticks_per_beat):
@@ -285,7 +129,7 @@ def get_seconds_per_tick(tempo, ticks_per_beat):
     #
     #    (500000 / 1000000) / 480 == 0.5 / 480 == 0.0010417
     #
-    return (tempo / 1000000.0) / ticks_per_beat
+    pass
 
 
 class MidiFile:
@@ -323,16 +167,11 @@ class MidiFile:
     def merged_track(self):
         # The tracks of type 2 files are not in sync, so they can
         # not be played back like this.
-        if self.type == 2:
-            raise TypeError("can't merge tracks in type 2 (asynchronous) file")
-
-        if self._merged_track is None:
-            self._merged_track = merge_tracks(self.tracks, skip_checks=True)
-        return self._merged_track
+        pass
 
     @merged_track.deleter
     def merged_track(self):
-        self._merged_track = None
+        pass
 
     def add_track(self, name=None):
         """Add a new track to the file.
@@ -340,37 +179,10 @@ class MidiFile:
         This will create a new MidiTrack object and append it to the
         track list.
         """
-        track = MidiTrack()
-        if name is not None:
-            track.name = name
-        self.tracks.append(track)
-        del self.merged_track  # uncache merged track
-        return track
+        pass
 
     def _load(self, infile):
-        if self.debug:
-            infile = DebugFileWrapper(infile)
-
-        with meta_charset(self.charset):
-            if self.debug:
-                _dbg('Header:')
-
-            (self.type,
-             num_tracks,
-             self.ticks_per_beat) = read_file_header(infile)
-
-            if self.debug:
-                _dbg('-> type={}, tracks={}, ticks_per_beat={}'.format(
-                    self.type, num_tracks, self.ticks_per_beat))
-                _dbg()
-
-            for i in range(num_tracks):
-                if self.debug:
-                    _dbg(f'Track {i}:')
-
-                self.tracks.append(read_track(infile,
-                                              debug=self.debug,
-                                              clip=self.clip))
+        pass
                 # TODO: used to ignore EOFError. I hope things still work.
 
     @property
@@ -380,11 +192,7 @@ class MidiFile:
         This will be computed by going through every message in every
         track and adding up delta times.
         """
-        if self.type == 2:
-            raise ValueError('impossible to compute length'
-                             ' for type 2 (asynchronous) file')
-
-        return sum(msg.time for msg in self)
+        pass
 
     def __iter__(self):
         tempo = DEFAULT_TEMPO
@@ -448,27 +256,10 @@ class MidiFile:
         Raises ValueError if both file and filename are None,
         or if a type 0 file has != one track.
         """
-        if self.type == 0 and len(self.tracks) != 1:
-            raise ValueError('type 0 file must have exactly 1 track')
-
-        if file is not None:
-            self._save(file)
-        elif filename is not None:
-            with open(filename, 'wb') as file:
-                self._save(file)
-        else:
-            raise ValueError('requires filename or file')
+        pass
 
     def _save(self, outfile):
-        with meta_charset(self.charset):
-            header = struct.pack('>hhh', self.type,
-                                 len(self.tracks),
-                                 self.ticks_per_beat)
-
-            write_chunk(outfile, b'MThd', header)
-
-            for track in self.tracks:
-                write_track(outfile, track)
+        pass
 
     def print_tracks(self, meta_only=False):
         """Prints out all messages in a .midi file.
@@ -479,11 +270,7 @@ class MidiFile:
         print_tracks() -> will print all messages
         print_tracks(meta_only=True) -> will print only MetaMessages
         """
-        for i, track in enumerate(self.tracks):
-            print(f'=== Track {i}')  # noqa: T201
-            for msg in track:
-                if isinstance(msg, MetaMessage) or not meta_only:
-                    print(f'{msg!r}')  # noqa: T201
+        pass
 
     def __repr__(self):
         if self.tracks:

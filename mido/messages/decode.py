@@ -14,20 +14,19 @@ from .specs import (
 
 
 def _decode_sysex_data(data):
-    return {'data': tuple(data)}
+    pass
 
 
 def _decode_quarter_frame_data(data):
-    return {'frame_type': data[0] >> 4,
-            'frame_value': data[0] & 15}
+    pass
 
 
 def _decode_songpos_data(data):
-    return {'pos': data[0] | (data[1] << 7)}
+    pass
 
 
 def _decode_pitchwheel_data(data):
-    return {'pitch': data[0] | ((data[1] << 7) + MIN_PITCHWHEEL)}
+    pass
 
 
 def _make_special_cases():

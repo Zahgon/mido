@@ -30,13 +30,10 @@ class ParserQueue:
         self._parser_lock = RLock()
 
     def put(self, msg):
-        self._queue.put(msg)
+        pass
 
     def put_bytes(self, msg_bytes):
-        with self._parser_lock:
-            self._parser.feed(msg_bytes)
-            for msg in self._parser:
-                self.put(msg)
+        pass
 
     # TODO: add timeout?
     def get(self):
@@ -53,9 +50,4 @@ class ParserQueue:
             return self.get()
 
     def iterpoll(self):
-        while True:
-            msg = self.poll()
-            if msg is None:
-                return
-            else:
-                yield msg
+        pass

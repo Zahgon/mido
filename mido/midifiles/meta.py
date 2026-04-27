@@ -162,15 +162,11 @@ def meta_charset(tmp_charset):
 
 
 def check_int(value, low, high):
-    if not isinstance(value, Integral):
-        raise TypeError('attribute must be an integer')
-    elif not low <= value <= high:
-        raise ValueError(f'attribute must be in range {low}..{high}')
+    pass
 
 
 def check_str(value):
-    if not isinstance(value, str):
-        raise TypeError('attribute must be a string')
+    pass
 
 
 class MetaSpec:
@@ -196,7 +192,7 @@ class MetaSpec_sequence_number(MetaSpec):
         return [message.number >> 8, message.number & 0xff]
 
     def check(self, name, value):
-        check_int(value, 0, 0xffff)
+        pass
 
 
 class MetaSpec_text(MetaSpec):
@@ -211,7 +207,7 @@ class MetaSpec_text(MetaSpec):
         return encode_string(message.text)
 
     def check(self, name, value):
-        check_str(value)
+        pass
 
 
 class MetaSpec_copyright(MetaSpec_text):
@@ -262,7 +258,7 @@ class MetaSpec_channel_prefix(MetaSpec):
         return [message.channel]
 
     def check(self, name, value):
-        check_int(value, 0, 0xff)
+        pass
 
 
 class MetaSpec_midi_port(MetaSpec):
@@ -282,7 +278,7 @@ class MetaSpec_midi_port(MetaSpec):
         return [message.port]
 
     def check(self, name, value):
-        check_int(value, 0, 255)
+        pass
 
 
 class MetaSpec_end_of_track(MetaSpec):
@@ -310,7 +306,7 @@ class MetaSpec_set_tempo(MetaSpec):
         return [tempo >> 16, tempo >> 8 & 0xff, tempo & 0xff]
 
     def check(self, name, value):
-        check_int(value, 0, 0xffffff)
+        pass
 
 
 class MetaSpec_smpte_offset(MetaSpec):
@@ -342,18 +338,7 @@ class MetaSpec_smpte_offset(MetaSpec):
                 message.sub_frames]
 
     def check(self, name, value):
-        if name == 'frame_rate':
-            if value not in _smpte_framerate_encode:
-                valid = ', '.join(sorted(_smpte_framerate_encode.keys()))
-                raise ValueError(f'frame_rate must be one of {valid}')
-        elif name == 'hours':
-            check_int(value, 0, 255)
-        elif name in ['minutes', 'seconds']:
-            check_int(value, 0, 59)
-        elif name == 'frames':
-            check_int(value, 0, 255)
-        elif name == 'sub_frames':
-            check_int(value, 0, 99)
+        pass
 
 
 class MetaSpec_time_signature(MetaSpec):
@@ -379,17 +364,7 @@ class MetaSpec_time_signature(MetaSpec):
                 ]
 
     def check(self, name, value):
-        if name == 'denominator':
-            # This allows for the ridiculous time signature of
-            # 4/57896044618658097711785492504343953926634...
-            #   992332820282019728792003956564819968
-            check_int(value, 1, 2 ** 255)
-            encoded = math.log(value, 2)
-            encoded_int = int(encoded)
-            if encoded != encoded_int:
-                raise ValueError('denominator must be a power of 2')
-        else:
-            check_int(value, 0, 255)
+        pass
 
 
 class MetaSpec_key_signature(MetaSpec):
@@ -416,8 +391,7 @@ class MetaSpec_key_signature(MetaSpec):
         return [unsigned('byte', key), mode]
 
     def check(self, name, value):
-        if value not in _key_signature_encode:
-            raise ValueError(f'invalid key {value!r}')
+        pass
 
 
 class MetaSpec_sequencer_specific(MetaSpec):
@@ -521,21 +495,7 @@ class MetaMessage(BaseMessage):
     # FrozenMetaMessage overrides __setattr__() but we still need to
     # set attributes in __init__().
     def _setattr(self, name, value):
-        spec = _META_SPEC_BY_TYPE[self.type]
-        self_vars = vars(self)
-
-        if name in spec.settable_attributes:
-            if name == 'time':
-                check_time(value)
-            else:
-                spec.check(name, value)
-            self_vars[name] = value
-
-        elif name in self_vars:
-            raise AttributeError(f'{name} attribute is read only')
-        else:
-            raise AttributeError(
-                f'{self.type} message has no attribute {name}')
+        pass
 
     __setattr__ = _setattr
 
@@ -566,8 +526,7 @@ class MetaMessage(BaseMessage):
 
     def _get_value_names(self):
         """Used by BaseMessage.__repr__()."""
-        spec = _META_SPEC_BY_TYPE[self.type]
-        return spec.attributes + ['time']
+        pass
 
 
 class UnknownMetaMessage(MetaMessage):

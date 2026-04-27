@@ -45,13 +45,12 @@ class Backend:
         this property will load the module. Use .loaded to check if
         the module is loaded.
         """
-        self.load()
-        return self._module
+        pass
 
     @property
     def loaded(self):
         """Return True if the module is loaded."""
-        return self._module is not None
+        pass
 
     def load(self):
         """Load the module.
@@ -60,8 +59,7 @@ class Backend:
 
         This function will be called if you access the 'module'
         property."""
-        if not self.loaded:
-            self._module = importlib.import_module(self.name)
+        pass
 
     def _env(self, name):
         if self.use_environ:
@@ -137,32 +135,7 @@ class Backend:
           Automatically send all_notes_off and reset_all_controllers
           on all channels. This is the same as calling `port.reset()`.
         """
-        kwargs.update(dict(virtual=virtual, callback=callback,
-                           autoreset=autoreset))
-
-        if name is None:
-            name = self._env('MIDO_DEFAULT_IOPORT') or None
-
-        if hasattr(self.module, 'IOPort'):
-            # Backend has a native IOPort. Use it.
-            return self.module.IOPort(name, **self._add_api(kwargs))
-        else:
-            # Backend has no native IOPort. Use the IOPort wrapper
-            # in midi.ports.
-            #
-            # We need an input and an output name.
-
-            # MIDO_DEFAULT_IOPORT overrides the other two variables.
-            if name:
-                input_name = output_name = name
-            else:
-                input_name = self._env('MIDO_DEFAULT_INPUT')
-                output_name = self._env('MIDO_DEFAULT_OUTPUT')
-
-            kwargs = self._add_api(kwargs)
-
-            return ports.IOPort(self.module.Input(input_name, **kwargs),
-                                self.module.Output(output_name, **kwargs))
+        pass
 
     def _get_devices(self, **kwargs):
         if hasattr(self.module, 'get_devices'):
@@ -184,11 +157,7 @@ class Backend:
 
     def get_ioport_names(self, **kwargs) -> List[str]:
         """Return a list of all I/O port names."""
-        devices = self._get_devices(**self._add_api(kwargs))
-        inputs = [device['name'] for device in devices if device['is_input']]
-        outputs = {
-            device['name'] for device in devices if device['is_output']}
-        return [name for name in inputs if name in outputs]
+        pass
 
     def __repr__(self):
         if self.loaded:

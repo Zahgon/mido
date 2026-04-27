@@ -17,22 +17,12 @@ class MidiTrack(list):
         track_name message in the track. If no such message is found,
         one will be added to the beginning of the track with a delta
         time of 0."""
-        for message in self:
-            if message.type == 'track_name':
-                return message.name
-        else:
-            return ''
+        pass
 
     @name.setter
     def name(self, name):
         # Find the first track_name message and modify it.
-        for message in self:
-            if message.type == 'track_name':
-                message.name = name
-                return
-        else:
-            # No track name found, add one.
-            self.insert(0, MetaMessage('track_name', name=name, time=0))
+        pass
 
     def copy(self):
         return self.__class__(self)
